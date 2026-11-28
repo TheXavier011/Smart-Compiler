@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>SmartCompiler</title>
+        <style>
+            :root {
+                --bg: #080d18;
+                --card: #101827;
+                --line: #263650;
+                --text: #e8eef9;
+                --muted: #8fa0ba;
+                --cyan: #55e6ff;
+                --purple: #a88bff;
+                --green: #65f2a5;
+                --red: #ff7185;
+            }
+
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Segoe UI", Arial, sans-serif;
+            }
+
+            button, input, select, textarea { font: inherit; }
+            button { cursor: pointer; }
+            .hidden { display: none !important; }
+            .muted { color: var(--muted); }
+            .small { font-size: 12px; }
+
+            button:focus-visible, input:focus-visible,
+            select:focus-visible, textarea:focus-visible {
+                outline: 2px solid var(--cyan);
+                outline-offset: 2px;
+            }
+
+            .btn {
+                border: 0;
+                border-radius: 9px;
+                padding: 12px 16px;
+                font-weight: bold;
+            }
+
+            .primary {
+                color: #07111e;
+                background: linear-gradient(100deg, var(--cyan), var(--purple));
+            }
+
+            .secondary {
+                background: #0a1220;
+                color: var(--text);
+                border: 1px solid var(--line);
+            }
+
+            .full { width: 100%; }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .logo {
+                display: grid;
+                place-items: center;
+                width: 46px;
+                height: 46px;
+                border-radius: 13px;
+                background: linear-gradient(135deg, var(--cyan), var(--purple));
+                color: #07111e;
+                font-weight: bold;
+                font-size: 20px;
+            }
+
+            .brand h1 { font-size: 21px; }
+            .brand span { color: var(--cyan); }
+
+            /* LOGIN AND REGISTRATION */
+
+            .auth {
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background:
+                    radial-gradient(circle at top left, #192b4c, transparent 45%),
+                    radial-gradient(circle at bottom right, #20163e, transparent 40%);
+            }
+
+            .feature {
+                padding: 14px;
+                margin-top: 12px;
+                background: #101827aa;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+            }
+
+            .auth-side {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 100%;
+                min-height: 100vh;
+                padding: 25px;
+            }
+
+            .auth-card {
+                width: min(440px, 100%);
+                padding: 30px;
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 18px;
+            }
+
+            .auth-card h2 { margin-bottom: 8px; }
+
+            .roles {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+                margin: 20px 0;
+            }
+
+            .role {
+                padding: 13px 5px;
+                background: #090f1c;
+                color: var(--muted);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+            }
+
+            .role.active {
+                color: var(--cyan);
+                border-color: var(--cyan);
+                background: #14263a;
+            }
+
+            .field { margin: 15px 0; }
+
+            .field label {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            .field input, .field select, .field textarea {
+                width: 100%;
+                padding: 12px;
+                background: #090f1c;
+                color: var(--text);
+                border: 1px solid var(--line);
+                border-radius: 9px;
+            }
+
+            .password-wrap { position: relative; }
+            .password-wrap input { padding-right: 65px; }
+
+            .toggle {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: none;
+                border: 0;
+                color: var(--cyan);
+            }
+
+            .message {
+                margin-top: 14px;
+                padding: 12px;
+                border-radius: 9px;
+                font-size: 13px;
+            }
+
+            .error { color: var(--red); background: #ff718515; }
+            .success { color: var(--green); background: #65f2a515; }
+
+            .text-button {
+                background: none;
+                border: 0;
+                color: var(--cyan);
+            }
+
+            .auth-footer {
+                margin-top: 22px;
+                text-align: center;
+                font-size: 12px;
+                color: var(--muted);
+            }
+
+            /* DASHBOARD LAYOUT */
+
+            .dashboard {
+                min-height: 100vh;
+                display: grid;
+                grid-template-columns: 240px 1fr;
+            }
+
+            .sidebar {
+                padding: 22px 15px;
+                background: #0b1220;
+                border-right: 1px solid var(--line);
+            }
+
+            .side-brand {
+                padding: 0 7px 20px;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .nav-label {
+                margin: 25px 10px 10px;
+                color: var(--muted);
+                font-size: 10px;
+                letter-spacing: 1.5px;
+            }
+
+            .nav {
+                display: grid;
+                gap: 7px;
+                margin-top: 15px;
+            }
+
+            .nav button {
+                padding: 12px;
+                text-align: left;
+                color: var(--muted);
+                background: transparent;
+                border: 1px solid transparent;
+                border-radius: 9px;
+            }
+
+            .nav button.active, .nav button:hover {
+                background: #14263a;
+                color: var(--cyan);
+                border-color: var(--line);
+            }
+
+            .main { min-width: 0; }
+
+            .topbar {
+                min-height: 75px;
+                padding: 15px 25px;
+                border-bottom: 1px solid var(--line);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+
+            .topbar h2 { font-size: 17px; }
+
+            .user-info { color: var(--muted); font-size: 12px; }
+
+            .content {
+                max-width: 1400px;
+                margin: auto;
+                padding: 28px;
+            }
+
+            .page-title { font-size: 29px; margin: 8px 0; }
+            .eyebrow { color: var(--cyan); font-size: 11px; letter-spacing: 1px; }
+
+            .welcome {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 15px;
+                flex-wrap: wrap;
+                margin-bottom: 20px;
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+                margin: 20px 0;
+            }
+
+            .stat, .panel {
+                padding: 20px;
+                background: #101827;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+            }
+
+            .stat-label { color: var(--muted); font-size: 12px; }
+            .stat-number { font-size: 28px; font-weight: bold; margin: 12px 0; }
+            .stat-hint { color: var(--green); font-size: 11px; }
+
+            .columns {
+                display: grid;
+                grid-template-columns: 1.2fr .8fr;
+                gap: 14px;
+            }
+
+            .panel { margin-bottom: 15px; }
+            .panel h3 { margin-top: 0; font-size: 16px; }
+            .panel p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+            /* RECENT ANNOUNCEMENTS */
+
+            .announcement-list {
+                display: grid;
+                gap: 12px;
+            }
+
+            .announcement-card {
+                padding: 16px;
+                background: #090f1c;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+            }
+
+            .announcement-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 10px;
+            }
+
+            .announcement-title {
+                font-size: 14px;
+                color: var(--text);
+            }
+
+            .announcement-badge {
+                background: #123b35;
+                color: var(--green);
+                padding: 5px 10px;
+                border-radius: 20px;
+                font-size: 10px;
+                font-weight: bold;
+            }
+
+            .announcement-date {
+                color: var(--cyan);
+                font-size: 11px;
+                margin-bottom: 8px;
+            }
+
+            .announcement-card p {
+                margin: 0;
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            .announcement-empty {
+                text-align: center;
+                padding: 20px;
+                color: var(--muted);
+            }
+
+            .action-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .action {
+                text-align: left;
+                padding: 14px;
+                color: var(--text);
+                background: #090f1c;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+            }
+
+            .action:hover { border-color: var(--cyan); }
+            .action strong { display: block; margin-bottom: 7px; }
+            .action span { color: var(--muted); font-size: 12px; }
+
+            .table-wrap { overflow-x: auto; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th, td { text-align: left; padding: 12px 9px; border-bottom: 1px solid var(--line); }
+            th { color: var(--muted); }
+
+            .tag {
+                display: inline-block;
+                padding: 5px 8px;
+                background: #183044;
+                color: var(--cyan);
+                border-radius: 20px;
+                font-size: 10px;
+            }
+
+            .codebox {
+                width: 100%;
+                min-height: 230px;
+                padding: 14px;
+                resize: vertical;
+                background: #080d18;
+                color: #bceeff;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                font: 13px Consolas, monospace;
+            }
+
+            @media(max-width: 900px) {
+                .auth { grid-template-columns: 1fr; }
+                .intro { display: none; }
+                .dashboard { grid-template-columns: 1fr; }
+                .sidebar { border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+                .side-brand { padding-bottom: 8px; border-bottom: 0; }
+                .nav-label { display: none; }
+                .nav { display: flex; overflow-x: auto; }
+                .nav button { white-space: nowrap; }
+                .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .columns { grid-template-columns: 1fr; }
+            }
+
+            @media(max-width: 500px) {
+                .auth-card { padding: 22px; }
+                .content { padding: 14px; }
+                .topbar { padding: 12px; }
+                .page-title { font-size: 24px; }
+            }
+        </style>
+    </head>
+
+    <body>
+        <!-- LOGIN AND REGISTRATION -->
+        <section id="authView" class="auth">
+
+            <div class="auth-side">
+                <div class="auth-card">
+                    <div class="brand">
+                        <div class="logo">&lt;/&gt;</div>
+                        <div>
+                            <h1>Smart<span>Compiler</span></h1>
+                            <div class="muted small">Programming learning portal</div>
+                        </div>
+                    </div>
+
+                    <div id="loginPanel">
+                        <h2>Welcome back</h2>
+                        <p class="muted small">Select your role and sign in.</p>
+
+                        <div class="roles">
+                            <button class="role active" type="button" data-role="Admin">⚙<br>Admin</button>
+                            <button class="role" type="button" data-role="Instructor">⌘<br>Instructor</button>
+                            <button class="role" type="button" data-role="Student">⌨<br>Student</button>
+                        </div>
+
+                        <form id="loginForm">
+                            <div class="field">
+                                <label for="loginEmail">Email address</label>
+                                <input id="loginEmail" type="email" required placeholder="you@example.com">
+                            </div>
+
+                            <div class="field">
+                                <label for="loginPassword">Password</label>
+                                <div class="password-wrap">
+                                    <input id="loginPassword" type="password" required placeholder="Enter password">
+                                    <button class="toggle" type="button" id="togglePassword">Show</button>
+                                </div>
+                            </div>
+
+                            <button class="btn primary full" id="loginButton" type="submit">
+                                Sign in as Admin →
+                            </button>
+                        </form>
+
+                        <div id="loginMessage"></div>
+
+                        <div class="auth-footer">
+                            Don't have an account?
+                            <button class="text-button" id="showRegister" type="button">Register</button>
+                        </div>
+                    </div>
+
+                    <div id="registerPanel" class="hidden">
+                        <h2>Create an account</h2>
+                        <p class="muted small">Register a demo account.</p>
+
+                        <form id="registerForm">
+                            <div class="field">
+                                <label for="regName">Full name</label>
+                                <input id="regName" required placeholder="Your full name">
+                            </div>
+
+                            <div class="field">
+                                <label for="regEmail">Email address</label>
+                                <input id="regEmail" type="email" required placeholder="you@example.com">
+                            </div>
+
+                            <div class="field">
+                                <label for="regRole">Account role</label>
+                                <select id="regRole" required>
+                                    <option value="Student">Student</option>
+                                    <option value="Instructor">Instructor</option>
+                                    <option value="Admin">Admin (demo only)</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="regPassword">Password</label>
+                                <input id="regPassword" type="password" minlength="4" required>
+                            </div>
+
+                            <button class="btn primary full" type="submit">Create account</button>
+                        </form>
+
+                        <div id="registerMessage"></div>
+
+                        <div class="auth-footer">
+                            Already registered?
+                            <button class="text-button" id="showLogin" type="button">Back to login</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD -->
+        <section id="dashboardView" class="dashboard hidden">
+            <aside class="sidebar">
+                <div class="side-brand brand">
+                    <div class="logo">&lt;/&gt;</div>
+                    <h1>Smart<span>Compiler</span></h1>
+                </div>
+
+                <div class="nav-label">MAIN MENU</div>
+                <nav class="nav" id="navigation"></nav>
+
+                <button class="btn secondary full" style="margin-top:20px" id="logoutButton">
+                    Log out
+                </button>
+            </aside>
+
+            <main class="main">
+                <header class="topbar">
+                    <h2 id="topTitle">Dashboard</h2>
+                    <div class="user-info" id="userInfo"></div>
+                </header>
+
+                <div class="content" id="dashboardContent"></div>
+            </main>
+        </section>
+
+        <script>
+            // --------------------------------------------------
+            // DEMO DATA
+            // --------------------------------------------------
+
+            const demoUsers = [
+                {
+                    name: "System Administrator",
+                    email: "admin@gmail.com",
+                    password: "admin123",
+                    role: "Admin",
+                    active: true
+                },
+                {
+                    name: "Demo Instructor",
+                    email: "instructor@gmail.com",
+                    password: "instructor123",
+                    role: "Instructor",
+                    active: true
+                },
+                {
+                    name: "Demo Student",
+                    email: "student@gmail.com",
+                    password: "student123",
+                    role: "Student",
+                    active: true
+                }
+            ];
+
+            let users = [...demoUsers];
+            let activities = [
+                {
+                    title: "Introduction to Variables",
+                    language: "Java",
+                    instructions: "Declare variables and display their values.",
+                    points: 100,
+                    attempts: 5,
+                    status: "Published"
+                },
+                {
+                    title: "HTML Profile Page",
+                    language: "HTML",
+                    instructions: "Create a simple profile page.",
+                    points: 100,
+                    attempts: 3,
+                    status: "Published"
+                },
+                {
+                    title: "Conditional Statements",
+                    language: "Python",
+                    instructions: "Practice if, elif, and else statements.",
+                    points: 100,
+                    attempts: 5,
+                    status: "Published"
+                }
+            ];
+
+            const DEFAULT_RUBRIC = [
+                { name: "Correctness: output and logic", points: 50 },
+                { name: "Meets the coding requirements", points: 30 },
+                { name: "Readability and comments", points: 20 }
+            ];
+            activities.forEach((a, i) => {
+                a.id = i + 1;
+                a.requirements = a.instructions;
+                a.rubric = DEFAULT_RUBRIC.map(c => ({ ...c }));
+            });
+
+            // "" = simulated evaluator (NOT real AI).
+            // For real AI grading in XAMPP, set this to "ai_grade.php".
+            const AI_ENDPOINT = "";
+
+            let submissions = [];
+            let reviewingId = null;
+            let reviewMode = "view";
+            let nextSubmissionId = 1;
+
+            let announcements = [
+                {
+                    title: "Welcome to SmartCompiler",
+                    body: "Admin can announce in this area, anything like update the website, system down, or updating the system."
+                }
+            ];
+
+            let currentUser = null;
+            let selectedRole = "Admin";
+            let activePage = "overview";
+            let selectedActivity = null;
+
+            // LOG OUT FUNCTION
+            function logout(){
+                currentUser = null;
+                selectedRole = null;
+                activePage = "dashboard";
+
+                showLogin();
+            }
+
+            // Helper functions
+            const $ = id => document.getElementById(id);
+
+            function escapeHTML(value) {
+                return String(value ?? "").replace(/[&<>"']/g, char => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                })[char]);
+            }
+
+            function showMessage(id, text, type) {
+                const element = $(id);
+                element.className = "message " + type;
+                element.textContent = text;
+            }
+
+            function stat(label, number, hint) {
+                return `
+                    <div class="stat">
+                        <div class="stat-label">${label}</div>
+                        <div class="stat-number">${number}</div>
+                        <div class="stat-hint">${hint}</div>
+                    </div>`;
+            }
+
+            function panel(title, content) {
+                return `<section class="panel"><h3>${title}</h3>${content}</section>`;
+            }
+
+            function heading(section, title, description, button = "") {
+                return `
+                    <div class="welcome">
+                        <div>
+                            <div class="eyebrow">${section}</div>
+                            <h1 class="page-title">${title}</h1>
+                            <p class="muted">${description}</p>
+                        </div>
+                        ${button}
+                    </div>`;
+            }
+
+            function activityRows(list = activities) {
+                if (!list.length) return "<p>No activities available.</p>";
+
+                return `
+                <div class="table-wrap"><table>
+                    <thead><tr>
+                        <th>Activity</th><th>Language</th><th>Points</th><th>Status</th>
+                    </tr></thead>
+                    <tbody>
+                    ${list.map(a => `
+                        <tr>
+                            <td>${escapeHTML(a.title)}</td>
+                            <td>${escapeHTML(a.language)}</td>
+                            <td>${a.points}</td>
+                            <td><span class="tag">${escapeHTML(a.status)}</span></td>
+                        </tr>`).join("")}
+                    </tbody>
+                </table></div>`;
+            }
+
+            function scoreText(s) {
+                return s.status === "Finalized" ? `${s.score} / ${s.maxPoints}` : "Pending";
+            }
+
+            function submissionRows() {
+                if (!submissions.length) return "<p>No submissions yet.</p>";
+
+                return `
+                <div class="table-wrap"><table>
+                    <thead><tr>
+                        <th>Student</th><th>Activity</th><th>Language</th>
+                        <th>AI suggestion</th><th>Final score</th><th>Status</th><th>Action</th>
+                    </tr></thead>
+                    <tbody>
+                    ${submissions.map(s => `
+                        <tr>
+                            <td>${escapeHTML(s.student)}</td>
+                            <td>${escapeHTML(s.activity)}</td>
+                            <td>${escapeHTML(s.language)}</td>
+                            <td>${s.ai ? `${s.ai.total} / ${s.maxPoints}${s.ai.simulated ? " (simulated)" : ""}` : "—"}</td>
+                            <td>${scoreText(s)}</td>
+                            <td><span class="tag">${escapeHTML(s.status)}</span></td>
+                            <td>
+                                <button class="btn secondary" data-review="${s.id}">
+                                    ${s.status === "Finalized" ? "View / Edit" : "Review"}
+                                </button>
+                            </td>
+                        </tr>`).join("")}
+                    </tbody>
+                </table></div>`;
+            }
+
+            // --------------------------------------------------
+            // AI EVALUATION (suggestion only)
+            // --------------------------------------------------
+
+            function simulateEvaluation(s) {
+                // Placeholder for demos. It only looks at surface features.
+                const code = s.code;
+                const checks = [
+                    code.length >= 40,
+                    code.split("\n").filter(line => line.trim()).length >= 3,
+                    /(\/\/|\/\*|<!--|^\s*#)/m.test(code),
+                    /(print|console\.log|System\.out|<[a-z]+)/i.test(code)
+                ];
+                const ratio = checks.filter(Boolean).length / checks.length;
+
+                return {
+                    simulated: true,
+                    criteria: s.rubric.map(c => ({
+                        points: Math.round(c.points * ratio),
+                        comment: "Simulated value. Correctness was not checked."
+                    })),
+                    feedback: "SIMULATED RESULT (not real AI). This demo only checks code length, line count, comments and output or markup."
+                };
+            }
+
+            async function requestEvaluation(s) {
+                if (!AI_ENDPOINT) {
+                    await new Promise(resolve => setTimeout(resolve, 800));
+                    return simulateEvaluation(s);
+                }
+
+                const response = await fetch(AI_ENDPOINT, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    signal: AbortSignal.timeout(60000),
+                    body: JSON.stringify({
+                        language: s.language,
+                        instructions: s.instructions,
+                        requirements: s.requirements,
+                        rubric: s.rubric,
+                        code: s.code
+                    })
+                });
+                if (!response.ok) throw new Error("AI service error");
+                return { ...(await response.json()), simulated: false };
+            }
+
+            async function runAIEvaluation(s) {
+                s.status = "AI evaluating";
+                refreshSubmissionViews();
+
+                try {
+                    const result = await requestEvaluation(s);
+                    if (!Array.isArray(result.criteria) || result.criteria.length !== s.rubric.length) {
+                        throw new Error("Invalid AI response");
+                    }
+                    const criteria = result.criteria.map((c, i) => {
+                        if (typeof c.points !== "number" || !Number.isFinite(c.points)) {
+                            throw new Error("Invalid AI score");
+                        }
+                        return {
+                            points: Math.min(s.rubric[i].points, Math.max(0, Math.round(c.points))),
+                            comment: String(c.comment || "")
+                        };
+                    });
+                    s.ai = {
+                        criteria,
+                        total: criteria.reduce((sum, c) => sum + c.points, 0),
+                        feedback: String(result.feedback || ""),
+                        simulated: result.simulated
+                    };
+                    s.status = "For instructor review";
+                } catch (error) {
+                    s.ai = null;
+                    s.status = "AI unavailable";
+                }
+
+                refreshSubmissionViews();
+            }
+
+            // Re-render list pages only, so typing in a form is never erased.
+            function refreshSubmissionViews() {
+                if (!currentUser || reviewingId !== null) return;
+                if (["overview", "submissions", "performance", "progress"].includes(activePage)) {
+                    renderPage();
+                }
+            }
+
+            // --------------------------------------------------
+            // INSTRUCTOR REVIEW AND FINALIZATION
+            // --------------------------------------------------
+
+            function finalizeSubmission(s, points, feedback) {
+                if (!currentUser || currentUser.role !== "Instructor") return;
+
+                s.finalCriteria = points;
+                s.score = points.reduce((sum, p) => sum + p, 0);
+                s.feedback = feedback;
+                s.decision = !s.ai ? "Manual grade"
+                    : points.every((p, i) => p === s.ai.criteria[i].points) && feedback === s.ai.feedback.trim()
+                        ? "Suggestion approved" : "Adjusted by instructor";
+                s.finalizedBy = currentUser.name;
+                s.finalizedAt = new Date().toLocaleString();
+                s.status = "Finalized";
+                reviewingId = null;
+                renderPage();
+            }
+
+            function approveSubmission(s) {
+                if (!s.ai || s.status !== "For instructor review") return;
+
+                const warning = s.ai.simulated
+                    ? "\n\nWARNING: This is a SIMULATED result, not real AI. Correctness was not checked."
+                    : "";
+                if (!confirm(`Have you checked the code? Approve ${s.ai.total} / ${s.maxPoints} for ${s.student} and release it with the feedback?${warning}`)) return;
+
+                finalizeSubmission(s, s.ai.criteria.map(c => c.points), s.ai.feedback.trim() || "No additional feedback.");
+            }
+
+            function evaluationCards() {
+                const waiting = submissions.filter(s => s.status !== "Finalized");
+                if (!waiting.length) return "<p>No submissions are waiting for review.</p>";
+
+                return `<div class="announcement-list">${waiting.map(s => `
+                    <article class="announcement-card">
+                        <div class="announcement-header">
+                            <strong class="announcement-title">
+                                ${escapeHTML(s.student)} · ${escapeHTML(s.activity)} · Attempt ${s.attempt}
+                            </strong>
+                            <span class="tag">${escapeHTML(s.status)}</span>
+                        </div>
+                        ${s.ai ? `
+                            <p><strong>${s.ai.simulated ? "Initial evaluation (SIMULATED, not real AI)" : "AI initial evaluation"}:
+                                ${s.ai.total} / ${s.maxPoints}</strong></p>
+                            <div class="table-wrap"><table>
+                                <thead><tr><th>Criterion</th><th>Grade</th><th>Feedback</th></tr></thead>
+                                <tbody>${s.rubric.map((c, i) => `
+                                    <tr>
+                                        <td>${escapeHTML(c.name)}</td>
+                                        <td style="white-space:nowrap">${s.ai.criteria[i].points} / ${c.points}</td>
+                                        <td>${escapeHTML(s.ai.criteria[i].comment)}</td>
+                                    </tr>`).join("")}
+                                </tbody>
+                            </table></div>
+                            <p style="margin-top:12px;white-space:pre-wrap"><strong>Overall feedback:</strong> ${escapeHTML(s.ai.feedback)}</p>
+                        ` : `<p>${s.status === "AI evaluating"
+                                ? "The initial evaluation is in progress."
+                                : "The evaluation is unavailable. Open Review to retry, or grade manually."}</p>`}
+                        ${s.status !== "AI evaluating" ? `
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                                <button class="btn secondary" data-review="${s.id}">Review</button>
+                                ${s.ai ? `<button class="btn primary" data-approve="${s.id}">Approve</button>` : ""}
+                                <button class="btn secondary" data-adjust="${s.id}">${s.ai ? "Adjust score" : "Grade manually"}</button>
+                            </div>` : ""}
+                    </article>`).join("")}</div>`;
+            }
+
+            function reviewPage(s) {
+                const adjusting = reviewMode === "adjust";
+                const locked = adjusting ? "" : "readonly";
+                const saved = s.finalCriteria || (s.ai ? s.ai.criteria.map(c => c.points) : []);
+                const feedback = s.status === "Finalized" ? s.feedback : (s.ai ? s.ai.feedback : "");
+
+                return heading(
+                    "Assessment",
+                    adjusting ? "Adjust score" : "Review evaluation",
+                    `${escapeHTML(s.student)} · ${escapeHTML(s.activity)} · Attempt ${s.attempt}`,
+                    `<button class="btn secondary" id="backToQueue" type="button">← Back</button>`
+                ) + panel("Instructions and requirements", `
+                    <p style="white-space:pre-wrap">${escapeHTML(s.instructions)}</p>
+                    <p style="white-space:pre-wrap">${escapeHTML(s.requirements)}</p>
+                `) + panel("Submitted code", `
+                    <textarea class="codebox" readonly aria-label="Submitted code">${escapeHTML(s.code)}</textarea>
+                    <p class="small">The code has not been compiled or run. Check it before finalizing.</p>
+                `) + panel("Evaluation", `
+                    ${s.ai
+                        ? `<p><strong>${s.ai.simulated ? "Simulated suggestion (not real AI)" : "AI suggestion"}:
+                            ${s.ai.total} / ${s.maxPoints}</strong></p>`
+                        : `<div class="message error">No AI suggestion is available. You can grade manually or retry.</div>`}
+                    <form id="reviewForm">
+                        ${s.rubric.map((c, i) => `
+                            <div class="field">
+                                <label for="crit${i}">${escapeHTML(c.name)} (max ${c.points})</label>
+                                <input id="crit${i}" name="crit${i}" type="number" min="0" max="${c.points}"
+                                    step="1" value="${saved[i] ?? ""}" ${locked} required>
+                                ${s.ai ? `<p>Suggested ${s.ai.criteria[i].points}: ${escapeHTML(s.ai.criteria[i].comment)}</p>` : ""}
+                            </div>`).join("")}
+                        <p><strong>Final score: <span id="liveTotal"></span> / ${s.maxPoints}</strong></p>
+                        <div class="field">
+                            <label for="finalFeedback">Feedback to student</label>
+                            <textarea id="finalFeedback" name="feedback" rows="5" ${locked} required>${escapeHTML(feedback)}</textarea>
+                        </div>
+                        ${adjusting ? `
+                            <div class="field">
+                                <label><input type="checkbox" required style="width:auto">
+                                    I reviewed the code, scores and feedback.</label>
+                            </div>
+                            <button class="btn primary">Save score and release</button>
+                        ` : `
+                            ${s.ai && s.status === "For instructor review"
+                                ? `<button class="btn primary" id="approveButton" type="button">Approve</button>` : ""}
+                            <button class="btn secondary" id="adjustButton" type="button">
+                                ${s.ai || s.status === "Finalized" ? "Adjust score" : "Grade manually"}
+                            </button>
+                        `}
+                        ${s.status !== "Finalized"
+                            ? `<button class="btn secondary" id="retryAI" type="button">${s.ai ? "Re-run" : "Retry"} evaluation</button>`
+                            : `<p class="small">Finalized by ${escapeHTML(s.finalizedBy)} on ${escapeHTML(s.finalizedAt)} (${escapeHTML(s.decision)}).</p>`}
+                    </form>
+                `);
+            }
+
+            function bindReviewPage() {
+                const form = $("reviewForm");
+                if (!form) return;
+                const s = submissions.find(item => item.id === reviewingId);
+                const values = () => s.rubric.map((c, i) => form.elements["crit" + i].value);
+                const updateTotal = () => {
+                    $("liveTotal").textContent = values().reduce((sum, v) => sum + Number(v), 0);
+                };
+                form.addEventListener("input", updateTotal);
+                updateTotal();
+
+                $("backToQueue").addEventListener("click", () => {
+                    reviewingId = null;
+                    renderPage();
+                });
+
+                const approve = $("approveButton");
+                if (approve) approve.addEventListener("click", () => approveSubmission(s));
+
+                const adjust = $("adjustButton");
+                if (adjust) {
+                    adjust.addEventListener("click", () => {
+                        reviewMode = "adjust";
+                        renderPage();
+                        $("crit0").focus();
+                    });
+                }
+
+                const retry = $("retryAI");
+                if (retry) {
+                    retry.addEventListener("click", () => {
+                        reviewingId = null;
+                        runAIEvaluation(s);
+                    });
+                }
+
+                form.addEventListener("submit", event => {
+                    event.preventDefault();
+                    if (reviewMode !== "adjust") return;
+
+                    const feedback = form.elements.feedback.value.trim();
+                    if (!feedback) {
+                        alert("Please enter feedback.");
+                        return;
+                    }
+                    finalizeSubmission(s, values().map(Number), feedback);
+                });
+            }
+
+            // SAMPLE pending submission for demo. Delete this block for real use.
+            (() => {
+                const activity = activities[0];
+                const sample = {
+                    id: nextSubmissionId++,
+                    student: "Demo Student",
+                    email: "student@gmail.com",
+                    activityId: activity.id,
+                    activity: activity.title + " (sample)",
+                    language: activity.language,
+                    instructions: activity.instructions,
+                    requirements: activity.requirements,
+                    rubric: activity.rubric.map(c => ({ ...c })),
+                    maxPoints: activity.points,
+                    attempt: 1,
+                    code: 'public class Main {\n    public static void main(String[] args) {\n        int age = 20;\n        System.out.println(age);\n    }\n}',
+                    score: null,
+                    feedback: "",
+                    status: "For instructor review"
+                };
+                const result = simulateEvaluation(sample);
+                sample.ai = { ...result, total: result.criteria.reduce((sum, c) => sum + c.points, 0) };
+                submissions.push(sample);
+            })();
+
+            // --------------------------------------------------
+            // LOGIN AND REGISTRATION
+            // --------------------------------------------------
+
+            document.querySelectorAll(".role").forEach(button => {
+                button.addEventListener("click", () => {
+                    selectedRole = button.dataset.role;
+
+                    document.querySelectorAll(".role").forEach(item => {
+                        item.classList.toggle("active", item === button);
+                    });
+
+                    $("loginButton").textContent = `Sign in as ${selectedRole} →`;
+                    $("loginMessage").textContent = "";
+                });
+            });
+
+            $("togglePassword").addEventListener("click", () => {
+                const input = $("loginPassword");
+                const showing = input.type === "text";
+
+                input.type = showing ? "password" : "text";
+                $("togglePassword").textContent = showing ? "Show" : "Hide";
+            });
+
+            $("showRegister").addEventListener("click", () => {
+                $("loginPanel").classList.add("hidden");
+                $("registerPanel").classList.remove("hidden");
+            });
+
+            $("showLogin").addEventListener("click", () => {
+                $("registerPanel").classList.add("hidden");
+                $("loginPanel").classList.remove("hidden");
+            });
+
+            $("loginForm").addEventListener("submit", event => {
+                event.preventDefault();
+
+                const email = $("loginEmail").value.trim().toLowerCase();
+                const password = $("loginPassword").value;
+
+                const user = users.find(u =>
+                    u.email.toLowerCase() === email &&
+                    u.password === password &&
+                    u.role === selectedRole &&
+                    u.active
+                );
+
+                if (!user) {
+                    showMessage(
+                        "loginMessage",
+                        "Login failed. Check your email, password, selected role, and account status.",
+                        "error"
+                    );
+                    return;
+                }
+
+                currentUser = user;
+                activePage = "overview";
+                $("authView").classList.add("hidden");
+                $("dashboardView").classList.remove("hidden");
+
+                renderNavigation();
+                renderPage();
+            });
+
+            $("registerForm").addEventListener("submit", event => {
+                event.preventDefault();
+
+                const name = $("regName").value.trim();
+                const email = $("regEmail").value.trim().toLowerCase();
+                const password = $("regPassword").value;
+                const role = $("regRole").value;
+
+                if (users.some(u => u.email.toLowerCase() === email)) {
+                    showMessage("registerMessage", "That email is already registered.", "error");
+                    return;
+                }
+
+                // Demo only. Public registration should never grant Admin privileges.
+                if (role === "Admin") {
+                    showMessage(
+                        "registerMessage",
+                        "Admin accounts must be created by an existing administrator in the real system.",
+                        "error"
+                    );
+                    return;
+                }
+
+                users.push({
+                    name,
+                    email,
+                    password,
+                    role,
+                    active: true
+                });
+
+                showMessage(
+                    "registerMessage",
+                    "Account created for this demo. Return to login to sign in.",
+                    "success"
+                );
+
+                $("registerForm").reset();
+            });
+
+            // --------------------------------------------------
+            // ROLE-SPECIFIC NAVIGATION
+            // --------------------------------------------------
+
+            function renderNavigation() {
+                const menus = {
+                    Admin: [
+                        ["overview", "▦ Dashboard overview"],
+                        ["users", "♙ User access"],
+                        ["settings", "⚙ System settings"],
+                        ["updates", "◈ Announcements"],
+                        ["activities", "▤ All activities"]
+                    ],
+                    Instructor: [
+                        ["overview", "▦ Teaching overview"],
+                        ["create", "＋ Create activity"],
+                        ["activities", "▤ My activities"],
+                        ["submissions", "✓ Submitted activities"],
+                        ["performance", "↗ Student performance"]
+                    ],
+                    Student: [
+                        ["overview", "▦ Learning overview"],
+                        ["activities", "▤ Available activities"],
+                        ["compiler", "⌘ Code workspace"],
+                        ["progress", "↗ My progress"]
+                    ]
+                };
+
+                $("navigation").innerHTML = `
+                    <div class="nav-label">${currentUser.role} MENU</div>
+                    ${menus[currentUser.role].map(([page, label]) => `
+                        <button data-page="${page}"
+                            class="${activePage === page ? "active" : ""}">
+                            ${label}
+                        </button>`).join("")}`;
+
+                $("navigation").querySelectorAll("[data-page]").forEach(button => {
+                    button.addEventListener("click", () => {
+                        reviewingId = null;
+                        activePage = button.dataset.page;
+                        renderNavigation();
+                        renderPage();
+                    });
+                });
+
+                $("userInfo").textContent =
+                    `${currentUser.name} · ${currentUser.role}`;
+            }
+
+            $("logoutButton").addEventListener("click", () => {
+                currentUser = null;
+                selectedRole = "Admin";
+                reviewingId = null;
+                selectedActivity = null;
+                document.querySelectorAll(".role").forEach(item =>
+                    item.classList.toggle("active", item.dataset.role === "Admin"));
+                $("loginButton").textContent = "Sign in as Admin →";
+
+                $("dashboardView").classList.add("hidden");
+                $("authView").classList.remove("hidden");
+                $("loginPanel").classList.remove("hidden");
+                $("registerPanel").classList.add("hidden");
+                $("loginForm").reset();
+                $("loginMessage").textContent = "";
+            });
+
+            // --------------------------------------------------
+            // ADMIN DASHBOARD
+            // --------------------------------------------------
+
+            function adminPage() {
+                if (activePage === "users") {
+                    return heading(
+                        "Administration",
+                        "User access",
+                        "View accounts and manage access."
+                    ) + panel("Registered users", `
+                        <div class="table-wrap"><table>
+                        <thead><tr>
+                            <th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th>
+                        </tr></thead>
+                        <tbody>
+                        ${users.map((u, i) => `
+                            <tr>
+                                <td>${escapeHTML(u.name)}</td>
+                                <td>${escapeHTML(u.email)}</td>
+                                <td>${escapeHTML(u.role)}</td>
+                                <td>${u.active ? "Active" : "Disabled"}</td>
+                                <td>
+                                    ${u.email === currentUser.email
+                                        ? "Current user"
+                                        : `<button class="btn secondary" data-toggle-user="${i}">
+                                            ${u.active ? "Disable" : "Enable"}
+                                            </button>`}
+                                </td>
+                            </tr>`).join("")}
+                        </tbody>
+                        </table></div>`);
+                }
+
+                if (activePage === "settings") {
+                    return heading(
+                        "Administration",
+                        "System settings",
+                        "Configure the demo platform."
+                    ) + panel("Platform configuration", `
+                        <form id="settingsForm">
+                            <div class="field">
+                                <label>Platform name</label>
+                                <input name="platform" value="SmartCompiler" required>
+                            </div>
+                            <div class="field">
+                                <label>Registration status</label>
+                                <select name="registration">
+                                    <option>Open</option>
+                                    <option>Restricted</option>
+                                    <option>Closed</option>
+                                </select>
+                            </div>
+                            <button class="btn primary">Save settings</button>
+                            <p id="settingsResult"></p>
+                        </form>`);
+                }
+
+                if (activePage === "updates") {
+                    return heading(
+                        "Administration",
+                        "Announcements",
+                        "Publish notices for users."
+                    ) + panel("Create announcement", `
+                        <form id="announcementForm">
+                            <div class="field">
+                                <label>Announcement title</label>
+                                <input name="title" required>
+                            </div>
+                            <div class="field">
+                                <label>Message</label>
+                                <textarea name="body" rows="4" required></textarea>
+                            </div>
+                            <button class="btn primary">Publish update</button>
+                        </form>`) +
+                        panel("Published announcements", announcementRows());
+                }
+
+                if (activePage === "activities") {
+                    return heading(
+                        "Administration",
+                        "All activities",
+                        "View all programming activities created by instructors."
+                    ) + panel("Activity records", activityRows());
+                }
+
+                return heading(
+                    "Administration",
+                    "Admin dashboard",
+                    `Welcome, ${escapeHTML(currentUser.name)}. Manage the SmartCompiler platform.`
+                ) + `
+
+                    <div class="grid">
+                        ${stat("User accounts", users.length, "Registered demo accounts")}
+                        ${stat("Activities", activities.length, "Coding tasks")}
+                        ${stat("Submissions", submissions.length, "Submitted work")}
+                        ${stat("Languages", 5, "Supported options")}
+                    </div>
+                    <div class="columns">
+                        <div style="grid-column: 1 / -1;">
+                            ${panel("Recent announcements", announcementRows())}
+                        </div>
+                    </div>`;
+            }
+
+            function announcementRows() {
+                if (!announcements.length) {
+                    return `<p class="announcement-empty">No announcements yet.</p>`;
+                }
+
+                return `
+                    <div class="announcement-list">
+                        ${announcements.map(a => `
+                            <div class="announcement-card">
+
+                                <div class="announcement-header">
+                                    <strong class="announcement-title">
+                                        ${escapeHTML(a.title)}
+                                    </strong>
+
+                                    <span class="announcement-badge">
+                                        Published
+                                    </span>
+                                </div>
+                                <p>${escapeHTML(a.body)}</p>
+
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+            }
+
+            // --------------------------------------------------
+            // INSTRUCTOR DASHBOARD
+            // --------------------------------------------------
+
+            function instructorPage() {
+                if (activePage === "create") {
+                    return heading(
+                        "Instructor workspace",
+                        "Create activity",
+                        "Set the task instructions and grading details."
+                    ) + panel("Activity details", `
+                        <form id="activityForm">
+                            <div class="field">
+                                <label>Activity title</label>
+                                <input name="title" required placeholder="e.g. Loop practice">
+                            </div>
+                            <div class="field">
+                                <label>Programming language</label>
+                                <select name="language">
+                                    <option>HTML</option>
+                                    <option>CSS</option>
+                                    <option>JavaScript</option>
+                                    <option>Python</option>
+                                    <option>Java</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Instructions</label>
+                                <textarea name="instructions" rows="4" required
+                                    placeholder="Explain what students must do"></textarea>
+                            </div>
+                            <div class="field">
+                                <label>Coding requirements</label>
+                                <textarea name="requirements" rows="4" required
+                                    placeholder="What the program must do or follow"></textarea>
+                            </div>
+                            <div class="field">
+                                <label>Grading rubric (one per line: Criterion | points)</label>
+                                <textarea name="rubric" rows="4" required>${DEFAULT_RUBRIC.map(c => `${c.name} | ${c.points}`).join("\n")}</textarea>
+                                <p class="small muted">Total points are added up from the rubric.</p>
+                            </div>
+                            <div class="field">
+                                <label>Due date</label>
+                                <input name="due" type="date">
+                            </div>
+                            <div class="field">
+                                <label>Maximum attempts</label>
+                                <input name="attempts" type="number" min="1" max="100" value="5" required>
+                            </div>
+                            <button class="btn primary">Publish activity</button>
+                        </form>`);
+                }
+
+                if (activePage === "activities") {
+                    return heading(
+                        "Instructor workspace",
+                        "My activities",
+                        "View the programming tasks you have created."
+                    ) + panel("Activity list", activityRows());
+                }
+
+                if (activePage === "submissions") {
+                    return heading(
+                        "Assessment",
+                        "Submitted activities",
+                        "Check the suggested evaluation, then finalize the grade."
+                    ) + panel("Submission queue", submissionRows());
+                }
+
+                if (activePage === "performance") {
+                    const reviewed = submissions.filter(s => s.status === "Finalized");
+                    const average = reviewed.length
+                        ? Math.round(reviewed.reduce((sum, s) => sum + s.score / s.maxPoints * 100, 0) / reviewed.length)
+                        : 0;
+
+                    return heading(
+                        "Monitoring",
+                        "Student performance",
+                        "Review recorded scores and submission status."
+                    ) + `
+                        <div class="grid">
+                            ${stat("Submissions", submissions.length, "All submissions")}
+                            ${stat("Reviewed", reviewed.length, "Graded work")}
+                            ${stat("Pending", submissions.length - reviewed.length, "Awaiting review")}
+                            ${stat("Average score", average + "%", "Reviewed submissions")}
+                        </div>` + panel("Performance records", submissionRows());
+                }
+
+                return heading(
+                    "Instructor workspace",
+                    "Teaching dashboard",
+                    `Welcome, ${escapeHTML(currentUser.name)}. Create activities and monitor student progress.`,
+                    `<button class="btn primary" data-go="create">+ Create activity</button>`
+                ) + `
+                    <div class="grid">
+                        ${stat("Activities", activities.length, "Available tasks")}
+                        ${stat("Submissions", submissions.length, "Received work")}
+                        ${stat("Pending review", submissions.filter(s => s.status !== "Finalized").length, "Needs attention")}
+                        ${stat("Languages", 5, "Supported options")}
+                    </div>
+                    ${panel("AI initial evaluations for review", evaluationCards())}
+                    <div class="columns">
+                        ${panel("Recent activities", activityRows(activities.slice(0, 3)))}
+                        ${panel("Teaching shortcuts", `
+                            <div class="action-grid">
+                                <button class="action" data-go="create">
+                                    <strong>Create activity</strong><span>Publish a coding task</span>
+                                </button>
+                                <button class="action" data-go="submissions">
+                                    <strong>Review submissions</strong><span>Grade student work</span>
+                                </button>
+                                <button class="action" data-go="performance">
+                                    <strong>Student performance</strong><span>Review scores</span>
+                                </button>
+                                <button class="action" data-go="activities">
+                                    <strong>My activities</strong><span>Manage tasks</span>
+                                </button>
+                            </div>`)}
+                    </div>`;
+            }
+
+            // --------------------------------------------------
+            // STUDENT DASHBOARD
+            // --------------------------------------------------
+
+            function studentPage() {
+                const mySubmissions = submissions.filter(
+                    s => s.email === currentUser.email
+                );
+
+                if (activePage === "activities") {
+                    return heading(
+                        "Student workspace",
+                        "Available activities",
+                        "Read the instructor's instructions and start practicing."
+                    ) + panel("Programming activities", `
+                        <div>
+                        ${activities.filter(a => a.status === "Published").map((a, i) => `
+                            <div style="padding:14px 0;border-bottom:1px solid var(--line)">
+                                <strong>${escapeHTML(a.title)}</strong>
+                                <p>${escapeHTML(a.language)} · ${a.points} points · ${a.attempts} attempts</p>
+                                <p>${escapeHTML(a.instructions)}</p>
+                                <button class="btn secondary" data-start="${i}">Open activity</button>
+                            </div>`).join("") || "<p>No published activities yet.</p>"}
+                        </div>`);
+                }
+
+                if (activePage === "compiler") {
+
+                    if (!selectedActivity) {
+                        return heading(
+                            "Practice workspace",
+                            "Code workspace",
+                            "Please select an activity before writing your code."
+                        ) + panel("No activity selected", `
+                            <button class="btn primary" data-go="activities">
+                                Browse Available Activities
+                            </button>
+                        `);
+                    }
+
+                    return heading(
+                        "Practice workspace",
+                        "Code workspace",
+                        "Complete your selected coding activity."
+                    ) + panel("Selected Activity", `
+
+                        <h3>${escapeHTML(selectedActivity.title)}</h3>
+
+                        <p>
+                            <span class="tag">${escapeHTML(selectedActivity.language)}</span>
+                            ${selectedActivity.points} points
+                        </p>
+
+                        <p><strong>Instructions:</strong></p>
+                        <p>${escapeHTML(selectedActivity.instructions)}</p>
+
+                        <p><strong>Coding requirements:</strong></p>
+                        <p style="white-space:pre-wrap">${escapeHTML(selectedActivity.requirements)}</p>
+                        <p><strong>Grading rubric:</strong></p>
+                        <p>${selectedActivity.rubric.map(c => `${escapeHTML(c.name)}: ${c.points}`).join("<br>")}</p>
+
+                        <p class="small muted">
+                            Maximum Attempts: ${selectedActivity.attempts}
+                        </p>
+
+                    `) + panel("Code Editor", `
+
+                        <div class="field">
+                            <label>Programming Language</label>
+                            <input value="${escapeHTML(selectedActivity.language)}" readonly>
+                        </div>
+
+                        <div class="field">
+                            <label>Your Code</label>
+                            <textarea id="codeInput" class="codebox"
+                                spellcheck="false"
+                                placeholder="Write your code here..."></textarea>
+                        </div>
+
+                        <button class="btn primary" id="submitCode">
+                            Submit Code
+                        </button>
+
+                        <div id="codeResult"></div>
+
+                        <p class="small muted">
+                            Your code is not compiled or run in this demo. Scores are released only after instructor review.
+                        </p>
+
+                    `);
+                }
+
+                if (activePage === "progress") {
+                    const reviewed = mySubmissions.filter(s => s.status === "Finalized");
+
+                    return heading(
+                        "My learning",
+                        "My progress",
+                        "Review your submitted work and recorded scores."
+                    ) + `
+                        <div class="grid">
+                            ${stat("My submissions", mySubmissions.length, "Submitted work")}
+                            ${stat("Reviewed", reviewed.length, "Graded work")}
+                            ${stat("Available activities", activities.length, "Practice tasks")}
+                            ${stat("Languages", 5, "Practice options")}
+                        </div>` + panel("My submissions", `
+                            <div class="table-wrap"><table>
+                            <thead><tr><th>Activity</th><th>Language</th><th>Score</th><th>Status</th><th>Feedback</th></tr></thead>
+                            <tbody>
+                            ${mySubmissions.map(s => `
+                                <tr>
+                                    <td>${escapeHTML(s.activity)}</td>
+                                    <td>${escapeHTML(s.language)}</td>
+                                    <td>${scoreText(s)}</td>
+                                    <td>${s.status === "Finalized" ? "Finalized" : "Waiting for instructor review"}</td>
+                                    <td style="white-space:pre-wrap">${s.status === "Finalized" ? escapeHTML(s.feedback) : "Available after review"}</td>
+                                </tr>`).join("") || `<tr><td colspan="5">No submissions yet.</td></tr>`}
+                            </tbody></table></div>`);
+                }
+
+                return heading(
+                    "Student workspace",
+                    "Learning dashboard",
+                    `Welcome, ${escapeHTML(currentUser.name)}. Continue your coding practice.`,
+                    `<button class="btn primary" data-go="activities">Browse activities</button>`
+                ) + `
+                    <div class="grid">
+                        ${stat("Available activities", activities.length, "Ready to practice")}
+                        ${stat("My submissions", mySubmissions.length, "Submitted work")}
+                        ${stat("Reviewed work", mySubmissions.filter(s => s.status === "Finalized").length, "With grades")}
+                        ${stat("Languages", 5, "HTML, CSS, JS, Python, Java")}
+                    </div>
+                    <div class="columns">
+                        ${panel("Start learning", `
+                            <div class="action-grid">
+                                <button class="action" data-go="activities">
+                                    <strong>Browse activities</strong><span>Read task instructions</span>
+                                </button>
+                                <button class="action" data-go="compiler">
+                                    <strong>Code workspace</strong><span>Write and submit a draft</span>
+                                </button>
+                                <button class="action" data-go="progress">
+                                    <strong>My progress</strong><span>Review grades</span>
+                                </button>
+                            </div>`)}
+                        ${panel("Announcements", announcementRows())}
+                    </div>`;
+            }
+
+            // --------------------------------------------------
+            // PAGE RENDERING AND INTERACTIONS
+            // --------------------------------------------------
+
+            function renderPage() {
+                const role = currentUser.role;
+
+                const titles = {
+                    overview: "Dashboard overview",
+                    users: "User access",
+                    settings: "System settings",
+                    updates: "Announcements",
+                    create: "Create activity",
+                    activities: role === "Student" ? "Available activities" : "Activities",
+                    submissions: "Submitted activities",
+                    performance: "Student performance",
+                    compiler: "Code workspace",
+                    progress: "My progress"
+                };
+
+                $("topTitle").textContent = titles[activePage] || "Dashboard";
+
+                const review = role === "Instructor" && submissions.find(s => s.id === reviewingId);
+
+                $("dashboardContent").innerHTML =
+                    review ? reviewPage(review) :
+                    role === "Admin" ? adminPage() :
+                    role === "Instructor" ? instructorPage() :
+                    studentPage();
+
+                $("dashboardContent").querySelectorAll("[data-go]").forEach(button => {
+                    button.addEventListener("click", () => {
+                        activePage = button.dataset.go;
+                        renderNavigation();
+                        renderPage();
+                    });
+                });
+
+                // Admin: enable or disable accounts
+                $("dashboardContent").querySelectorAll("[data-toggle-user]").forEach(button => {
+                    button.addEventListener("click", () => {
+                        const user = users[Number(button.dataset.toggleUser)];
+                        if (!user) return;
+
+                        user.active = !user.active;
+                        renderPage();
+                    });
+                });
+
+                // Instructor: publish an activity
+                const activityForm = $("activityForm");
+
+                if (activityForm) {
+                    activityForm.addEventListener("submit", event => {
+                        event.preventDefault();
+
+                        const form = new FormData(activityForm);
+                        const lines = form.get("rubric").split("\n").filter(line => line.trim());
+                        const rubric = lines.map(line => {
+                            const match = line.match(/^(.*\S)\s*\|\s*(\d+)\s*$/);
+                            return match ? { name: match[1].trim(), points: Number(match[2]) } : null;
+                        });
+                        if (!rubric.length || rubric.some(c => !c || c.points < 1)) {
+                            alert("Write each rubric line as: Criterion | points");
+                            return;
+                        }
+
+                        activities.unshift({
+                            id: activities.length + 1,
+                            requirements: form.get("requirements"),
+                            rubric,
+                            title: form.get("title"),
+                            language: form.get("language"),
+                            instructions: form.get("instructions"),
+                            due: form.get("due"),
+                            points: rubric.reduce((sum, c) => sum + c.points, 0),
+                            attempts: Number(form.get("attempts")),
+                            status: "Published"
+                        });
+
+                        activePage = "activities";
+                        renderNavigation();
+                        renderPage();
+                    });
+                }
+
+                // Admin: publish an announcement
+                const announcementForm = $("announcementForm");
+
+                if (announcementForm) {
+                    announcementForm.addEventListener("submit", event => {
+                        event.preventDefault();
+
+                        const form = new FormData(announcementForm);
+
+                        announcements.unshift({
+                            title: form.get("title"),
+                            body: form.get("body")
+                        });
+
+                        renderPage();
+                    });
+                }
+
+                // Admin: save demo settings
+                const settingsForm = $("settingsForm");
+
+                if (settingsForm) {
+                    settingsForm.addEventListener("submit", event => {
+                        event.preventDefault();
+                        $("settingsResult").textContent =
+                            "Settings saved for this demo session.";
+                    });
+                }
+
+                // Student: record a demo submission
+                const submitButton = $("submitCode");
+
+                if (submitButton) {
+                    submitButton.addEventListener("click", () => {
+                        const code = $("codeInput").value.trim();
+
+                        if (!code) {
+                            $("codeResult").className = "message error";
+                            $("codeResult").textContent = "Please enter some code first.";
+                            return;
+                        }
+
+                        const used = submissions.filter(s =>
+                            s.email === currentUser.email && s.activityId === selectedActivity.id).length;
+                        if (used >= selectedActivity.attempts) {
+                            $("codeResult").className = "message error";
+                            $("codeResult").textContent = "You have used all attempts for this activity.";
+                            return;
+                        }
+
+                        const submission = {
+                            id: nextSubmissionId++,
+                            student: currentUser.name,
+                            email: currentUser.email,
+                            activityId: selectedActivity.id,
+                            activity: selectedActivity.title,
+                            language: selectedActivity.language,
+                            instructions: selectedActivity.instructions,
+                            requirements: selectedActivity.requirements,
+                            rubric: selectedActivity.rubric.map(c => ({ ...c })),
+                            maxPoints: selectedActivity.points,
+                            attempt: used + 1,
+                            code,
+                            ai: null,
+                            score: null,
+                            feedback: "",
+                            status: "AI evaluating"
+                        };
+                        submissions.unshift(submission);
+                        $("codeInput").value = "";
+
+                        $("codeResult").className = "message success";
+                        $("codeResult").textContent =
+                            "Code submitted. Your result will appear after your instructor reviews it.";
+                        runAIEvaluation(submission);
+                    });
+                }
+
+                // Instructor: review, adjust or approve
+                const openReview = (id, mode) => {
+                    const s = submissions.find(item => item.id === Number(id));
+                    if (!s) return;
+                    if (s.status === "AI evaluating") {
+                        alert("The evaluation is still running. Please wait a moment.");
+                        return;
+                    }
+                    reviewingId = s.id;
+                    reviewMode = mode;
+                    renderPage();
+                    if (mode === "adjust") $("crit0").focus();
+                };
+                $("dashboardContent").querySelectorAll("[data-review]").forEach(button => {
+                    button.addEventListener("click", () => openReview(button.dataset.review, "view"));
+                });
+                $("dashboardContent").querySelectorAll("[data-adjust]").forEach(button => {
+                    button.addEventListener("click", () => openReview(button.dataset.adjust, "adjust"));
+                });
+                $("dashboardContent").querySelectorAll("[data-approve]").forEach(button => {
+                    button.addEventListener("click", () => {
+                        const s = submissions.find(item => item.id === Number(button.dataset.approve));
+                        if (s) approveSubmission(s);
+                    });
+                });
+
+                bindReviewPage();
+
+                // Student: open selected activity in code workspace
+                $("dashboardContent").querySelectorAll("[data-start]").forEach(button => {
+                    button.addEventListener("click", () => {
+                        const available = activities.filter(a => a.status === "Published");
+                        selectedActivity = available[Number(button.dataset.start)];
+                        if (!selectedActivity) return;
+                        activePage = "compiler";
+                        renderNavigation();
+                        renderPage();
+                    });
+                });
+            }
+        </script>
+    </body>
+</html>
